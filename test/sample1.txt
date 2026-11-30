@@ -1,0 +1,3 @@
+SHA-256 produces a 256-bit digital fingerprint regardless of the input size.
+Changing even a single bit can drastically change the resulting hash.
+This property is known as the avalanche effect.

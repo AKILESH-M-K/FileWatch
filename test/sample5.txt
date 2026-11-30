@@ -1,0 +1,3 @@
+Even strong security systems can be compromised through social engineering.
+Attackers exploit human psychology rather than technical vulnerabilities alone.
+Security awareness is an important layer of cyber defence.

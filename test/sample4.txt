@@ -1,0 +1,3 @@
+Digital forensics involves collecting, preserving and analysing digital evidence.
+Cryptographic hashes help verify that evidence has not been altered.
+Maintaining a chain of custody is essential for evidence reliability.
