@@ -1,81 +1,61 @@
-
 import hashlib
 from pathlib import Path
 
-CHUNK_SIZE = 4096
-
 
 def hash_file(path):
-    """Calculate the SHA-256 hash of a file."""
-
     sha256 = hashlib.sha256()
 
     try:
         with open(path, "rb") as file:
             while True:
-                chunk = file.read(CHUNK_SIZE)
-
+                chunk = file.read(4096)
                 if not chunk:
                     break
-
                 sha256.update(chunk)
 
         return sha256.hexdigest()
 
     except FileNotFoundError:
-        print(f"[ERROR] File not found: {path}")
-
+        print(f"File not found: {path}")
     except PermissionError:
-        print(f"[ERROR] Permission denied: {path}")
-
+        print(f"Permission denied: {path}")
     except OSError as error:
-        print(f"[ERROR] Cannot read {path}: {error}")
+        print(f"Error reading file: {error}")
 
     return None
 
 
 def main():
     folder = Path(__file__).resolve().parent / "test"
-
-    print("=" * 75)
-    print("          FileWatch - File Integrity Monitor")
-    print("                 SHA-256 File Scanner")
-    print("=" * 75)
-
-    if not folder.is_dir():
-        print("[ERROR] Test folder not found.")
-        return
-
     success = 0
     failed = 0
 
-    try:
-        files = sorted(folder.iterdir())
-    except OSError as error:
-        print(f"[ERROR] Cannot access test folder: {error}")
+    print("FileWatch - SHA-256 File Scanner\n")
+
+    if not folder.is_dir():
+        print("Test folder not found.")
         return
 
-    for file in files:
+    try:
+        for file in sorted(folder.iterdir()):
+            if file.is_symlink() or not file.is_file():
+                continue
 
-        # Skip directories and symbolic links
-        if file.is_symlink() or not file.is_file():
-            continue
+            result = hash_file(file)
 
-        hash_value = hash_file(file)
+            if result is not None:
+                print(f"File: {file.name}")
+                print(f"SHA-256: {result}\n")
+                success += 1
+            else:
+                failed += 1
 
-        if hash_value is not None:
-            print(f"\nFile    : {file.name}")
-            print(f"SHA-256 : {hash_value}")
-            print("-" * 75)
+    except OSError as error:
+        print(f"Error accessing folder: {error}")
 
-            success += 1
-        else:
-            failed += 1
-
-    print("\nScan Summary")
-    print(f"Successfully hashed : {success}")
-    print(f"Failed              : {failed}")
-    print("=" * 75)
+    print("Scan Summary")
+    print(f"Successful: {success}")
+    print(f"Failed: {failed}")
 
 
 if __name__ == "__main__":
